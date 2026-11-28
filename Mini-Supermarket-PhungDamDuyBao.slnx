@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MiniSupermarket.WinForms/MiniSupermarket.WinForms.csproj" />
+  <Project Path="MiniSuperMarketAPI/MiniSuperMarketAPI.csproj" />
+</Solution>
