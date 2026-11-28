@@ -39,6 +39,7 @@ namespace MiniSupermarket.WinForms
 			this.btnAdd = new System.Windows.Forms.Button();
 			this.btnUpdate = new System.Windows.Forms.Button();
 			this.btnDelete = new System.Windows.Forms.Button();
+			this.btnCustomers = new System.Windows.Forms.Button();
 			this.btnSearch = new System.Windows.Forms.Button();
 			this.dgvCategories = new System.Windows.Forms.DataGridView();
 			this.colCategoryId = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -162,6 +163,16 @@ namespace MiniSupermarket.WinForms
 			this.btnDelete.UseVisualStyleBackColor = true;
 			this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
 			// 
+			// btnCustomers
+			// 
+			this.btnCustomers.Location = new System.Drawing.Point(610, 145);
+			this.btnCustomers.Name = "btnCustomers";
+			this.btnCustomers.Size = new System.Drawing.Size(160, 32);
+			this.btnCustomers.TabIndex = 13;
+			this.btnCustomers.Text = "Quản lý khách hàng";
+			this.btnCustomers.UseVisualStyleBackColor = true;
+			this.btnCustomers.Click += new System.EventHandler(this.btnCustomers_Click);
+			// 
 			// dgvCategories
 			// 
 			this.dgvCategories.AllowUserToAddRows = false;
@@ -184,7 +195,7 @@ namespace MiniSupermarket.WinForms
 			this.dgvCategories.RowHeadersWidth = 51;
 			this.dgvCategories.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
 			this.dgvCategories.Size = new System.Drawing.Size(860, 370);
-			this.dgvCategories.TabIndex = 13;
+			this.dgvCategories.TabIndex = 14;
 			this.dgvCategories.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCategories_CellClick);
 			// 
 			// colCategoryId
@@ -216,6 +227,7 @@ namespace MiniSupermarket.WinForms
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(900, 580);
 			this.Controls.Add(this.dgvCategories);
+			this.Controls.Add(this.btnCustomers);
 			this.Controls.Add(this.btnDelete);
 			this.Controls.Add(this.btnUpdate);
 			this.Controls.Add(this.btnAdd);
@@ -253,6 +265,7 @@ namespace MiniSupermarket.WinForms
 		private System.Windows.Forms.Button btnAdd;
 		private System.Windows.Forms.Button btnUpdate;
 		private System.Windows.Forms.Button btnDelete;
+		private System.Windows.Forms.Button btnCustomers;
 		private System.Windows.Forms.Button btnSearch;
 		private System.Windows.Forms.DataGridView dgvCategories;
 		private System.Windows.Forms.DataGridViewTextBoxColumn colCategoryId;

@@ -173,6 +173,12 @@ namespace MiniSupermarket.WinForms
 			txtCategoryName.Text = "";
 			txtDescription.Text = "";
 		}
+
+		// Mở form quản lý khách hàng (điều hướng giữa 2 form của ứng dụng)
+		private void btnCustomers_Click(object sender, EventArgs e)
+		{
+			new FormCustomerManagement().Show();
+		}
 	}
 
 	// Lớp DTO trung gian tại Client hứng dữ liệu JSON trả về từ Server
