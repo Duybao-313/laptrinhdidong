@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using MiniSuperMarketAPI.Models;
+using MiniSupermarket.API.Models;
 
-namespace MiniSuperMarketAPI.Controllers
+namespace MiniSupermarket.API.Controllers
 {
 	[Route("api/[controller]")] // Định tuyến cơ sở: /api/categories
 	[ApiController]
