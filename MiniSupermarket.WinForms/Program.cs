@@ -9,7 +9,9 @@ namespace MiniSupermarket.WinForms
 		static void Main()
 		{
 			ApplicationConfiguration.Initialize();
-			Application.Run(new FormCategoryManagement());
+
+			// Màn hình đăng nhập luôn hiện ra đầu tiên, sau khi đăng nhập mới mở Form quản lý
+			Application.Run(new FormLogin());
 		}
 	}
 }
