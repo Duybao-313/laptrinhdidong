@@ -8,7 +8,7 @@ namespace MiniSupermarket.API.Controllers
 {
 	[Route("api/[controller]")] // Định tuyến cơ sở: /api/customers
 	[ApiController]
-	[Authorize(Roles = "Admin,Cashier")] // Yêu cầu đăng nhập bằng quyền Admin hoặc Cashier
+	[Authorize(Roles = "Admin,Cashier")] // Cashier chỉ được ĐỌC dữ liệu khách hàng (POS tra cứu tích điểm); mọi thao tác ghi chỉ Admin
 	public class CustomersController : ControllerBase
 	{
 		private readonly SupermarketDbContext _context;
@@ -72,8 +72,9 @@ namespace MiniSupermarket.API.Controllers
 			return Ok(result);
 		}
 
-		// 4. CREATE: Thêm mới khách hàng (POST /api/customers)
+		// 4. CREATE: Thêm mới khách hàng (POST /api/customers) — chỉ Admin
 		[HttpPost]
+		[Authorize(Roles = "Admin")]
 		public async Task<IActionResult> Create([FromBody] Customer newCustomer)
 		{
 			if (!ModelState.IsValid)
@@ -93,8 +94,9 @@ namespace MiniSupermarket.API.Controllers
 			return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
 		}
 
-		// 5. UPDATE: Cập nhật thông tin khách hàng (PUT /api/customers/{id})
+		// 5. UPDATE: Cập nhật thông tin khách hàng (PUT /api/customers/{id}) — chỉ Admin
 		[HttpPut("{id}")]
+		[Authorize(Roles = "Admin")]
 		public async Task<IActionResult> Update(int id, [FromBody] Customer updateCustomer)
 		{
 			if (!ModelState.IsValid)

@@ -28,20 +28,53 @@ namespace MiniSupermarket.WinForms
 			return client;
 		}
 
+		// Chỉ Admin được thêm / sửa / xóa khách hàng; Cashier chỉ được xem và tra cứu
+		private bool IsAdmin => string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase);
+
 		// Tự động tải danh sách khách hàng khi mở Form
 		private async void FormCustomerManagement_Load(object sender, EventArgs e)
 		{
-			// Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa khách hàng
-			if (SessionManager.CurrentRole != "Admin")
-			{
-				btnDelete.Enabled = false;
-				btnDelete.Text = "Xóa (Chỉ Admin)";
-			}
+			// Phân quyền giao diện lớp 1: ẩn/kích hoạt nút theo vai trò
+			ApplyRolePermissions();
 
 			// Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form
 			this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
 
 			await LoadCustomersAsync();
+		}
+
+		private void ApplyRolePermissions()
+		{
+			if (IsAdmin)
+			{
+				return;
+			}
+
+			// Cashier chỉ được xem danh sách và tra cứu khách hàng cho màn hình POS
+			btnAdd.Enabled = false;
+			btnUpdate.Enabled = false;
+			btnDelete.Enabled = false;
+			btnAdd.Text = "Thêm mới (Chỉ Admin)";
+			btnUpdate.Text = "Cập nhật (Chỉ Admin)";
+			btnDelete.Text = "Xóa (Chỉ Admin)";
+
+			txtCustomerName.ReadOnly = true;
+			txtPhoneNumber.ReadOnly = true;
+			txtAddress.ReadOnly = true;
+			txtRewardPoints.ReadOnly = true;
+			cboMembershipRank.Enabled = false;
+		}
+
+		// Phân quyền giao diện lớp 2: chặn thao tác ghi ngay trong sự kiện nút bấm
+		private bool EnsureAdminPermission()
+		{
+			if (IsAdmin)
+			{
+				return true;
+			}
+
+			MessageBox.Show("Bạn không có quyền cập nhật thông tin khách hàng! Chỉ Admin được phép thêm/sửa/xóa.", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+			return false;
 		}
 
 		// Hàm dùng chung: Gọi API GET lấy danh sách khách hàng đổ lên DataGridView
@@ -84,6 +117,11 @@ namespace MiniSupermarket.WinForms
 		// Nút THÊM MỚI (CREATE)
 		private async void btnAdd_Click(object sender, EventArgs e)
 		{
+			if (!EnsureAdminPermission())
+			{
+				return;
+			}
+
 			int.TryParse(txtRewardPoints.Text, out int points);
 
 			var newCustomer = new
@@ -113,6 +151,11 @@ namespace MiniSupermarket.WinForms
 		// Nút CẬP NHẬT (UPDATE)
 		private async void btnUpdate_Click(object sender, EventArgs e)
 		{
+			if (!EnsureAdminPermission())
+			{
+				return;
+			}
+
 			if (string.IsNullOrEmpty(txtCustomerId.Text))
 			{
 				MessageBox.Show("Vui lòng chọn khách hàng cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -150,6 +193,11 @@ namespace MiniSupermarket.WinForms
 		// Nút XÓA (DELETE)
 		private async void btnDelete_Click(object sender, EventArgs e)
 		{
+			if (!EnsureAdminPermission())
+			{
+				return;
+			}
+
 			if (string.IsNullOrEmpty(txtCustomerId.Text))
 			{
 				MessageBox.Show("Vui lòng chọn khách hàng cần xóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);

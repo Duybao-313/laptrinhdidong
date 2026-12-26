@@ -50,13 +50,15 @@ Mini-Supermarket-PhungDamDuyBao.slnx
   - `GET /api/categories/staff-pos` — `Admin` và `Cashier`.
 - **Data Annotations** trên `Customer`: `[Required]`, `[StringLength]`, `[RegularExpression]`,
   `[Range]`; dữ liệu sai bị chặn tự động với `400 Bad Request`.
-- **Phân quyền CustomersController**: cả lớp yêu cầu `Admin,Cashier`, riêng `DELETE` chỉ `Admin`.
+- **Phân quyền CustomersController**: cả lớp yêu cầu `Admin,Cashier` cho các API đọc (POS tra cứu tích điểm);
+  các thao tác ghi `POST` / `PUT` / `DELETE` đều `[Authorize(Roles = "Admin")]` — `Cashier` nhận `403 Forbidden`.
 - **FormLogin**: màn hình đăng nhập khởi chạy đầu tiên thay cho Form quản lý danh mục.
 - **SessionManager**: lưu `JwtToken` và `CurrentRole` dùng chung toàn ứng dụng.
 - **ApiClientService.CreateAuthenticatedClient()** và hàm `GetAuthenticatedClient()` trong mỗi Form:
   đính kèm Header `Authorization: Bearer <token>` vào mọi request gọi API được bảo vệ.
-- **Phân quyền giao diện**: khi đăng nhập bằng `Cashier`, nút **Xóa** trên Form khách hàng
-  bị khóa và đổi nhãn thành "Xóa (Chỉ Admin)"; tiêu đề Form hiển thị vai trò hiện tại.
+- **Phân quyền giao diện**: khi đăng nhập bằng `Cashier`, toàn bộ nút ghi trên Form khách hàng
+  (**Thêm mới / Cập nhật / Xóa**) bị khóa và đổi nhãn thành "(Chỉ Admin)", các ô nhập liệu chuyển
+  sang chỉ đọc — `Cashier` chỉ được xem và tra cứu khách hàng; tiêu đề Form hiển thị vai trò hiện tại.
 
 ### Buổi 3 — Tích hợp SQL Server & Entity Framework Core Code-First
 - Cài đặt các gói **EF Core 8.0.11**: `Microsoft.EntityFrameworkCore.SqlServer`, `.Tools`, `.Design`.
@@ -100,7 +102,7 @@ Mini-Supermarket-PhungDamDuyBao.slnx
   | Vai trò | Form khởi chạy mặc định | Các Form được cấp phép mở | Quyền hạn bị ngăn chặn tuyệt đối |
   |---|---|---|---|
   | Admin | `FormCategoryManagement` | `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport`, `FormUserManagement` | Không bị chặn (toàn quyền hệ thống) |
-  | Cashier | `FormPOS` | `FormPOS`, `FormCustomerManagement` | Quản lý kho, sửa giá sản phẩm, xem báo cáo doanh thu, quản lý tài khoản |
+  | Cashier | `FormPOS` | `FormPOS`, `FormCustomerManagement` (chỉ xem & tra cứu) | Quản lý kho, sửa giá sản phẩm, xem báo cáo doanh thu, quản lý tài khoản, **thêm/sửa/xóa khách hàng** (chỉ được tính tiền ở POS) |
   | Warehouse | `FormProductManagement` | `FormProductManagement`, `FormCategoryManagement` | Bán hàng POS, xem doanh thu, tạo tài khoản, quản lý khách hàng |
 
 - **Phân quyền hai lớp (Defense-in-Depth)**: ngoài việc ẩn nút trên Sidebar, mọi sự kiện
@@ -128,7 +130,12 @@ Mini-Supermarket-PhungDamDuyBao.slnx
   - `OrdersController`: `POST /api/orders/checkout` (Admin/Cashier — tạo hóa đơn + chi tiết, trừ tồn kho,
     cộng điểm tích lũy trong `SqlTransaction`/EF transaction, xử lý khách vãng lai) và
     `GET /api/orders/report?date=yyyy-MM-dd` (chỉ Admin — thống kê theo ngày).
-  - `CustomersController`: bổ sung `GET /api/customers/phone/{phone}` để POS tra cứu khách hàng.
+  - `CustomersController`: bổ sung `GET /api/customers/phone/{phone}` để POS tra cứu khách hàng;
+    các API đọc mở cho `Admin,Cashier`, còn `POST /api/customers`, `PUT /api/customers/{id}`,
+    `DELETE /api/customers/{id}` chỉ `Admin` — `Cashier` chỉ được tính tiền, không được cập nhật khách hàng.
+  - `FormCustomerManagement`: phân quyền hai lớp — với `Cashier` thì khóa nút Thêm mới/Cập nhật/Xóa,
+    chuyển ô nhập sang chỉ đọc (`ApplyRolePermissions`), đồng thời mọi handler `btnAdd_Click`,
+    `btnUpdate_Click`, `btnDelete_Click` đều gọi `EnsureAdminPermission()` trước khi gọi API.
   - Migration `UpdateUsersRoleBasedAccounts`: cập nhật 15 tài khoản mẫu phân quyền đúng bảng bên dưới.
 - **Đăng xuất**: `btnLogout` xóa sạch `SessionManager` (token, username, vai trò, header Bearer),
   quay về `FormLogin`.
@@ -211,6 +218,12 @@ dotnet run --project MiniSuperMarketAPI --launch-profile https
 | `POST /api/products` bằng Token `ware01` | `201 Created` |
 | `GET /api/products/barcode/8934563130021` | `200 OK` — trả về sản phẩm cho màn hình POS |
 | `POST /api/orders/checkout` bằng Token `cashier01` | `200 OK` — tạo hóa đơn, trừ tồn kho, cộng điểm khách hàng |
+| `GET /api/customers`, `GET /api/customers/phone/{phone}` bằng Token `cashier01` | `200 OK` — Cashier chỉ được xem & tra cứu khách hàng |
+| `POST /api/customers` bằng Token `cashier01` | `403 Forbidden` |
+| `PUT /api/customers/{id}` bằng Token `cashier01` | `403 Forbidden` — dữ liệu khách hàng không thay đổi |
+| `DELETE /api/customers/{id}` bằng Token `cashier01` | `403 Forbidden` |
+| `POST` / `PUT` / `DELETE /api/customers` bằng Token `admin01` | `201 Created` / `204 No Content` / `204 No Content` |
+| Đăng nhập `cashier01`, mở `FormCustomerManagement` | Nút Thêm mới/Cập nhật/Xóa bị khóa, đổi nhãn "(Chỉ Admin)", ô nhập liệu chỉ đọc |
 | Tắt/mở khóa tài khoản rồi đăng nhập lại | Tài khoản bị khóa nhận `401 Unauthorized` với thông báo tài khoản đang bị khóa |
 
 ## 6. Cấu hình
