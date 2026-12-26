@@ -12,16 +12,44 @@ namespace MiniSupermarket.WinForms
 	public partial class FormPOS : Form
 	{
 		private readonly List<CartItemDto> _cart = new();
+		private bool _categoryFilterLoaded = false;
+		private bool _productLookupLoaded = false;
 
 		public FormPOS()
 		{
 			InitializeComponent();
 		}
 
-		private void FormPOS_Load(object sender, EventArgs e)
+		private async void FormPOS_Load(object sender, EventArgs e)
 		{
 			UpdateCartDisplay();
+			await LoadCategoryFilterAsync();
 			txtBarcode.Focus();
+		}
+
+		private async Task LoadCategoryFilterAsync()
+		{
+			try
+			{
+				var categories = await ApiClientService.Client.GetFromJsonAsync<List<CategoryDto>>("categories") ?? new List<CategoryDto>();
+
+				var filterList = new List<CategoryDto>
+				{
+					new CategoryDto { CategoryId = 0, CategoryName = "Tất cả loại hàng" }
+				};
+				filterList.AddRange(categories);
+
+				_categoryFilterLoaded = false;
+				cboCategoryFilter.DisplayMember = "CategoryName";
+				cboCategoryFilter.ValueMember = "CategoryId";
+				cboCategoryFilter.DataSource = filterList;
+				cboCategoryFilter.SelectedIndex = 0;
+				_categoryFilterLoaded = true;
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show("Lỗi nạp loại hàng: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
 		}
 
 		private async void txtBarcode_KeyDown(object sender, KeyEventArgs e)
@@ -43,43 +71,15 @@ namespace MiniSupermarket.WinForms
 				var product = await ApiClientService.Client.GetFromJsonAsync<ProductDto>($"products/barcode/{Uri.EscapeDataString(barcode)}");
 				if (product == null)
 				{
-					MessageBox.Show("Không tìm thấy sản phẩm có mã vạch này!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					MessageBox.Show("Không tìm thấy sản phẩm có mã vạch này! Hãy dùng ô Tên sản phẩm hoặc Loại hàng để tra cứu.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 					return;
 				}
 
-				if (product.StockQuantity <= 0)
-				{
-					MessageBox.Show($"Sản phẩm '{product.ProductName}' đã hết hàng trong kho!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-					return;
-				}
-
-				var existingItem = _cart.FirstOrDefault(c => c.ProductId == product.ProductId);
-				if (existingItem != null)
-				{
-					if (existingItem.Quantity + 1 > product.StockQuantity)
-					{
-						MessageBox.Show($"Số lượng tồn kho của '{product.ProductName}' chỉ còn {product.StockQuantity}!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-						return;
-					}
-
-					existingItem.Quantity++;
-				}
-				else
-				{
-					_cart.Add(new CartItemDto
-					{
-						ProductId = product.ProductId,
-						ProductName = product.ProductName,
-						UnitPrice = product.Price,
-						Quantity = 1
-					});
-				}
-
-				UpdateCartDisplay();
+				AddProductToCart(product);
 			}
 			catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
 			{
-				MessageBox.Show("Không tìm thấy sản phẩm có mã vạch này!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				MessageBox.Show("Không tìm thấy sản phẩm có mã vạch này! Hãy dùng ô Tên sản phẩm hoặc Loại hàng để tra cứu.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
 			catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized || ex.StatusCode == HttpStatusCode.Forbidden)
 			{
@@ -88,6 +88,139 @@ namespace MiniSupermarket.WinForms
 			catch (Exception ex)
 			{
 				MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+		}
+
+		// Thêm một sản phẩm (từ quét mã vạch hoặc từ danh sách tra cứu) vào giỏ hàng
+		private bool AddProductToCart(ProductDto product)
+		{
+			if (product.StockQuantity <= 0)
+			{
+				MessageBox.Show($"Sản phẩm '{product.ProductName}' đã hết hàng trong kho!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return false;
+			}
+
+			var existingItem = _cart.FirstOrDefault(c => c.ProductId == product.ProductId);
+			if (existingItem != null)
+			{
+				if (existingItem.Quantity + 1 > product.StockQuantity)
+				{
+					MessageBox.Show($"Số lượng tồn kho của '{product.ProductName}' chỉ còn {product.StockQuantity}!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					return false;
+				}
+
+				existingItem.Quantity++;
+			}
+			else
+			{
+				_cart.Add(new CartItemDto
+				{
+					ProductId = product.ProductId,
+					ProductName = product.ProductName,
+					UnitPrice = product.Price,
+					Quantity = 1
+				});
+			}
+
+			UpdateCartDisplay();
+			return true;
+		}
+
+		// Tra cứu sản phẩm theo tên hoặc lọc theo loại hàng khi mã vạch bị mất
+		private async void txtSearchProductName_KeyDown(object sender, KeyEventArgs e)
+		{
+			if (e.KeyCode == Keys.Enter)
+			{
+				e.SuppressKeyPress = true;
+				await SearchProductsAsync();
+			}
+		}
+
+		private async void cboCategoryFilter_SelectedIndexChanged(object sender, EventArgs e)
+		{
+			if (!_categoryFilterLoaded)
+			{
+				return;
+			}
+
+			await SearchProductsAsync();
+		}
+
+		private async void btnSearchProduct_Click(object sender, EventArgs e)
+		{
+			await SearchProductsAsync();
+		}
+
+		private async Task SearchProductsAsync()
+		{
+			try
+			{
+				string keyword = txtSearchProductName.Text.Trim();
+				var queryParts = new List<string>();
+
+				if (!string.IsNullOrWhiteSpace(keyword))
+				{
+					queryParts.Add("keyword=" + Uri.EscapeDataString(keyword));
+				}
+
+				if (cboCategoryFilter.SelectedValue is int categoryId && categoryId > 0)
+				{
+					queryParts.Add("categoryId=" + categoryId);
+				}
+
+				string endpoint = queryParts.Count > 0
+					? "products/search?" + string.Join("&", queryParts)
+					: "products";
+
+				var products = await ApiClientService.Client.GetFromJsonAsync<List<ProductDto>>(endpoint) ?? new List<ProductDto>();
+
+				dgvProductLookup.DataSource = null;
+				dgvProductLookup.DataSource = products;
+				_productLookupLoaded = true;
+
+				lblLookupHint.Text = products.Count == 0
+					? "Không tìm thấy sản phẩm phù hợp. Hãy thử tên khác hoặc chọn 'Tất cả loại hàng'."
+					: $"Tìm thấy {products.Count} sản phẩm — nhấn đúp vào sản phẩm hoặc bấm THÊM VÀO GIỎ để thêm nhanh khi mã vạch bị mất.";
+			}
+			catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized || ex.StatusCode == HttpStatusCode.Forbidden)
+			{
+				MessageBox.Show("Phiên đăng nhập hết hạn hoặc không đủ quyền truy cập!", "Lỗi quyền truy cập", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+		}
+
+		private void dgvProductLookup_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+		{
+			if (e.RowIndex >= 0)
+			{
+				AddProductFromLookupRow(e.RowIndex);
+			}
+		}
+
+		private void btnAddToCart_Click(object sender, EventArgs e)
+		{
+			if (dgvProductLookup.CurrentRow == null)
+			{
+				MessageBox.Show("Vui lòng chọn sản phẩm trong danh sách tra cứu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			AddProductFromLookupRow(dgvProductLookup.CurrentRow.Index);
+		}
+
+		private void AddProductFromLookupRow(int rowIndex)
+		{
+			if (rowIndex < 0 || rowIndex >= dgvProductLookup.Rows.Count)
+			{
+				return;
+			}
+
+			if (dgvProductLookup.Rows[rowIndex].DataBoundItem is ProductDto product)
+			{
+				AddProductToCart(product);
 			}
 		}
 
@@ -211,6 +344,13 @@ namespace MiniSupermarket.WinForms
 					txtCustomerPhone.Clear();
 					lblCustomerName.Text = "Khách vãng lai";
 					lblCustomerName.ForeColor = Color.FromArgb(41, 100, 180);
+
+					// Làm mới danh sách tra cứu để cập nhật tồn kho sau khi bán
+					if (_productLookupLoaded)
+					{
+						await SearchProductsAsync();
+					}
+
 					txtBarcode.Focus();
 				}
 				else

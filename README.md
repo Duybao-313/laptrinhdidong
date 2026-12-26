@@ -113,6 +113,12 @@ Mini-Supermarket-PhungDamDuyBao.slnx
   - `FormPOS`: quét mã vạch + Enter để tra cứu sản phẩm và thêm vào giỏ, chọn khách hàng thân thiết
     theo SĐT để tích điểm, tính tiền thừa, thanh toán bằng nút **THANH TOÁN (F9)** hoặc phím **F9**,
     hủy giỏ hàng.
+  - `FormPOS` — **tra cứu sản phẩm khi mã vạch bị mất**: ô `Tên sản phẩm` (`txtSearchProductName`,
+    nhấn Enter để tìm) + `ComboBox` `Loại hàng` (`cboCategoryFilter`, chọn là lọc ngay) + nút
+    **🔍 Tìm hàng**, kết quả đổ vào lưới `dgvProductLookup` (Mã vạch, Tên sản phẩm, Đơn giá, Tồn, Loại hàng)
+    qua API `GET /api/products/search?keyword=&categoryId=`; nhấn đúp vào sản phẩm hoặc chọn dòng rồi bấm
+    **THÊM VÀO GIỎ** để thêm vào giỏ hàng (dùng chung logic kiểm tra tồn kho với quét mã vạch); sau khi
+    thanh toán thành công danh sách tra cứu được làm mới để cập nhật tồn kho.
   - `FormProductManagement`: tìm theo mã vạch, lọc theo nhóm hàng, xem danh sách sản phẩm kèm tồn kho,
     thêm/sửa/xóa sản phẩm và chọn nhóm hàng bằng ComboBox.
   - `FormUserManagement`: danh sách tài khoản, tạo tài khoản mới (Admin/Cashier/Warehouse),
@@ -217,6 +223,9 @@ dotnet run --project MiniSuperMarketAPI --launch-profile https
 | `POST /api/products` bằng Token `cashier01` | `403 Forbidden` |
 | `POST /api/products` bằng Token `ware01` | `201 Created` |
 | `GET /api/products/barcode/8934563130021` | `200 OK` — trả về sản phẩm cho màn hình POS |
+| `GET /api/products/search?keyword=Coca` bằng Token `cashier01` | `200 OK` — tìm theo tên sản phẩm (không cần mã vạch) |
+| `GET /api/products/search?categoryId=2` bằng Token `cashier01` | `200 OK` — lọc sản phẩm theo loại hàng |
+| POS: nhập tên/chọn loại hàng → nhấn đúp sản phẩm trong lưới tra cứu | Sản phẩm được thêm vào giỏ, tổng tiền cập nhật |
 | `POST /api/orders/checkout` bằng Token `cashier01` | `200 OK` — tạo hóa đơn, trừ tồn kho, cộng điểm khách hàng |
 | `GET /api/customers`, `GET /api/customers/phone/{phone}` bằng Token `cashier01` | `200 OK` — Cashier chỉ được xem & tra cứu khách hàng |
 | `POST /api/customers` bằng Token `cashier01` | `403 Forbidden` |

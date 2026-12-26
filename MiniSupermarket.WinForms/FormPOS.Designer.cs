@@ -42,6 +42,19 @@ namespace MiniSupermarket.WinForms
 			this.panelLeft = new System.Windows.Forms.Panel();
 			this.lblBarcode = new System.Windows.Forms.Label();
 			this.txtBarcode = new System.Windows.Forms.TextBox();
+			this.lblSearchName = new System.Windows.Forms.Label();
+			this.txtSearchProductName = new System.Windows.Forms.TextBox();
+			this.lblCategoryFilter = new System.Windows.Forms.Label();
+			this.cboCategoryFilter = new System.Windows.Forms.ComboBox();
+			this.btnSearchProduct = new System.Windows.Forms.Button();
+			this.dgvProductLookup = new System.Windows.Forms.DataGridView();
+			this.colLookupBarcode = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.colLookupProductName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.colLookupPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.colLookupStock = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.colLookupCategory = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.btnAddToCart = new System.Windows.Forms.Button();
+			this.lblLookupHint = new System.Windows.Forms.Label();
 			this.dgvCart = new System.Windows.Forms.DataGridView();
 			this.colProductId = new System.Windows.Forms.DataGridViewTextBoxColumn();
 			this.colProductName = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -50,6 +63,7 @@ namespace MiniSupermarket.WinForms
 			this.colTotalPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
 			this.panelRight.SuspendLayout();
 			this.panelLeft.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)(this.dgvProductLookup)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.dgvCart)).BeginInit();
 			this.SuspendLayout();
 			// 
@@ -216,6 +230,14 @@ namespace MiniSupermarket.WinForms
 			this.panelLeft.BackColor = System.Drawing.Color.FromArgb(244, 245, 247);
 			this.panelLeft.Controls.Add(this.lblBarcode);
 			this.panelLeft.Controls.Add(this.txtBarcode);
+			this.panelLeft.Controls.Add(this.lblSearchName);
+			this.panelLeft.Controls.Add(this.txtSearchProductName);
+			this.panelLeft.Controls.Add(this.lblCategoryFilter);
+			this.panelLeft.Controls.Add(this.cboCategoryFilter);
+			this.panelLeft.Controls.Add(this.btnSearchProduct);
+			this.panelLeft.Controls.Add(this.dgvProductLookup);
+			this.panelLeft.Controls.Add(this.btnAddToCart);
+			this.panelLeft.Controls.Add(this.lblLookupHint);
 			this.panelLeft.Controls.Add(this.dgvCart);
 			this.panelLeft.Dock = System.Windows.Forms.DockStyle.Left;
 			this.panelLeft.Location = new System.Drawing.Point(0, 0);
@@ -260,15 +282,15 @@ namespace MiniSupermarket.WinForms
 			this.colUnitPrice,
 			this.colQuantity,
 			this.colTotalPrice});
-			this.dgvCart.Location = new System.Drawing.Point(15, 90);
+			this.dgvCart.Location = new System.Drawing.Point(15, 288);
 			this.dgvCart.MultiSelect = false;
 			this.dgvCart.Name = "dgvCart";
 			this.dgvCart.ReadOnly = true;
 			this.dgvCart.RowHeadersVisible = false;
 			this.dgvCart.RowHeadersWidth = 51;
 			this.dgvCart.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-			this.dgvCart.Size = new System.Drawing.Size(650, 530);
-			this.dgvCart.TabIndex = 2;
+			this.dgvCart.Size = new System.Drawing.Size(650, 337);
+			this.dgvCart.TabIndex = 10;
 			// 
 			// colProductId
 			// 
@@ -312,6 +334,149 @@ namespace MiniSupermarket.WinForms
 			this.colTotalPrice.ReadOnly = true;
 			this.colTotalPrice.Width = 120;
 			// 
+			// lblSearchName
+			// 
+			this.lblSearchName.AutoSize = true;
+			this.lblSearchName.Location = new System.Drawing.Point(15, 85);
+			this.lblSearchName.Name = "lblSearchName";
+			this.lblSearchName.Size = new System.Drawing.Size(80, 15);
+			this.lblSearchName.TabIndex = 2;
+			this.lblSearchName.Text = "Tên sản phẩm:";
+			// 
+			// txtSearchProductName
+			// 
+			this.txtSearchProductName.Location = new System.Drawing.Point(105, 82);
+			this.txtSearchProductName.Name = "txtSearchProductName";
+			this.txtSearchProductName.Size = new System.Drawing.Size(200, 23);
+			this.txtSearchProductName.TabIndex = 3;
+			this.txtSearchProductName.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtSearchProductName_KeyDown);
+			// 
+			// lblCategoryFilter
+			// 
+			this.lblCategoryFilter.AutoSize = true;
+			this.lblCategoryFilter.Location = new System.Drawing.Point(315, 85);
+			this.lblCategoryFilter.Name = "lblCategoryFilter";
+			this.lblCategoryFilter.Size = new System.Drawing.Size(62, 15);
+			this.lblCategoryFilter.TabIndex = 4;
+			this.lblCategoryFilter.Text = "Loại hàng:";
+			// 
+			// cboCategoryFilter
+			// 
+			this.cboCategoryFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+			this.cboCategoryFilter.FormattingEnabled = true;
+			this.cboCategoryFilter.Location = new System.Drawing.Point(385, 82);
+			this.cboCategoryFilter.Name = "cboCategoryFilter";
+			this.cboCategoryFilter.Size = new System.Drawing.Size(170, 23);
+			this.cboCategoryFilter.TabIndex = 5;
+			this.cboCategoryFilter.SelectedIndexChanged += new System.EventHandler(this.cboCategoryFilter_SelectedIndexChanged);
+			// 
+			// btnSearchProduct
+			// 
+			this.btnSearchProduct.BackColor = System.Drawing.Color.FromArgb(41, 100, 180);
+			this.btnSearchProduct.Cursor = System.Windows.Forms.Cursors.Hand;
+			this.btnSearchProduct.FlatAppearance.BorderSize = 0;
+			this.btnSearchProduct.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+			this.btnSearchProduct.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+			this.btnSearchProduct.ForeColor = System.Drawing.Color.White;
+			this.btnSearchProduct.Location = new System.Drawing.Point(565, 80);
+			this.btnSearchProduct.Name = "btnSearchProduct";
+			this.btnSearchProduct.Size = new System.Drawing.Size(100, 28);
+			this.btnSearchProduct.TabIndex = 6;
+			this.btnSearchProduct.Text = "🔍 Tìm hàng";
+			this.btnSearchProduct.UseVisualStyleBackColor = false;
+			this.btnSearchProduct.Click += new System.EventHandler(this.btnSearchProduct_Click);
+			// 
+			// dgvProductLookup
+			// 
+			this.dgvProductLookup.AllowUserToAddRows = false;
+			this.dgvProductLookup.AllowUserToDeleteRows = false;
+			this.dgvProductLookup.AutoGenerateColumns = false;
+			this.dgvProductLookup.BackgroundColor = System.Drawing.Color.White;
+			this.dgvProductLookup.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+			this.dgvProductLookup.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+			this.colLookupBarcode,
+			this.colLookupProductName,
+			this.colLookupPrice,
+			this.colLookupStock,
+			this.colLookupCategory});
+			this.dgvProductLookup.Location = new System.Drawing.Point(15, 116);
+			this.dgvProductLookup.MultiSelect = false;
+			this.dgvProductLookup.Name = "dgvProductLookup";
+			this.dgvProductLookup.ReadOnly = true;
+			this.dgvProductLookup.RowHeadersVisible = false;
+			this.dgvProductLookup.RowHeadersWidth = 51;
+			this.dgvProductLookup.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+			this.dgvProductLookup.Size = new System.Drawing.Size(550, 143);
+			this.dgvProductLookup.TabIndex = 7;
+			this.dgvProductLookup.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvProductLookup_CellDoubleClick);
+			// 
+			// colLookupBarcode
+			// 
+			this.colLookupBarcode.DataPropertyName = "Barcode";
+			this.colLookupBarcode.HeaderText = "Mã vạch";
+			this.colLookupBarcode.Name = "colLookupBarcode";
+			this.colLookupBarcode.ReadOnly = true;
+			this.colLookupBarcode.Width = 95;
+			// 
+			// colLookupProductName
+			// 
+			this.colLookupProductName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+			this.colLookupProductName.DataPropertyName = "ProductName";
+			this.colLookupProductName.HeaderText = "Tên sản phẩm";
+			this.colLookupProductName.Name = "colLookupProductName";
+			this.colLookupProductName.ReadOnly = true;
+			// 
+			// colLookupPrice
+			// 
+			this.colLookupPrice.DataPropertyName = "Price";
+			this.colLookupPrice.DefaultCellStyle.Format = "N0";
+			this.colLookupPrice.HeaderText = "Đơn giá";
+			this.colLookupPrice.Name = "colLookupPrice";
+			this.colLookupPrice.ReadOnly = true;
+			this.colLookupPrice.Width = 80;
+			// 
+			// colLookupStock
+			// 
+			this.colLookupStock.DataPropertyName = "StockQuantity";
+			this.colLookupStock.HeaderText = "Tồn";
+			this.colLookupStock.Name = "colLookupStock";
+			this.colLookupStock.ReadOnly = true;
+			this.colLookupStock.Width = 55;
+			// 
+			// colLookupCategory
+			// 
+			this.colLookupCategory.DataPropertyName = "CategoryName";
+			this.colLookupCategory.HeaderText = "Loại hàng";
+			this.colLookupCategory.Name = "colLookupCategory";
+			this.colLookupCategory.ReadOnly = true;
+			this.colLookupCategory.Width = 110;
+			// 
+			// btnAddToCart
+			// 
+			this.btnAddToCart.BackColor = System.Drawing.Color.FromArgb(22, 101, 52);
+			this.btnAddToCart.Cursor = System.Windows.Forms.Cursors.Hand;
+			this.btnAddToCart.FlatAppearance.BorderSize = 0;
+			this.btnAddToCart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+			this.btnAddToCart.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+			this.btnAddToCart.ForeColor = System.Drawing.Color.White;
+			this.btnAddToCart.Location = new System.Drawing.Point(575, 116);
+			this.btnAddToCart.Name = "btnAddToCart";
+			this.btnAddToCart.Size = new System.Drawing.Size(90, 143);
+			this.btnAddToCart.TabIndex = 8;
+			this.btnAddToCart.Text = "THÊM VÀO GIỎ";
+			this.btnAddToCart.UseVisualStyleBackColor = false;
+			this.btnAddToCart.Click += new System.EventHandler(this.btnAddToCart_Click);
+			// 
+			// lblLookupHint
+			// 
+			this.lblLookupHint.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
+			this.lblLookupHint.ForeColor = System.Drawing.SystemColors.GrayText;
+			this.lblLookupHint.Location = new System.Drawing.Point(15, 264);
+			this.lblLookupHint.Name = "lblLookupHint";
+			this.lblLookupHint.Size = new System.Drawing.Size(650, 17);
+			this.lblLookupHint.TabIndex = 9;
+			this.lblLookupHint.Text = "Không quét được mã vạch? Nhập tên hoặc chọn loại hàng rồi bấm Tìm hàng — nhấn đúp vào sản phẩm để thêm vào giỏ.";
+			// 
 			// FormPOS
 			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
@@ -330,6 +495,7 @@ namespace MiniSupermarket.WinForms
 			this.panelRight.PerformLayout();
 			this.panelLeft.ResumeLayout(false);
 			this.panelLeft.PerformLayout();
+			((System.ComponentModel.ISupportInitialize)(this.dgvProductLookup)).EndInit();
 			((System.ComponentModel.ISupportInitialize)(this.dgvCart)).EndInit();
 			this.ResumeLayout(false);
 
@@ -352,6 +518,19 @@ namespace MiniSupermarket.WinForms
 		private System.Windows.Forms.Panel panelLeft;
 		private System.Windows.Forms.Label lblBarcode;
 		private System.Windows.Forms.TextBox txtBarcode;
+		private System.Windows.Forms.Label lblSearchName;
+		private System.Windows.Forms.TextBox txtSearchProductName;
+		private System.Windows.Forms.Label lblCategoryFilter;
+		private System.Windows.Forms.ComboBox cboCategoryFilter;
+		private System.Windows.Forms.Button btnSearchProduct;
+		private System.Windows.Forms.DataGridView dgvProductLookup;
+		private System.Windows.Forms.DataGridViewTextBoxColumn colLookupBarcode;
+		private System.Windows.Forms.DataGridViewTextBoxColumn colLookupProductName;
+		private System.Windows.Forms.DataGridViewTextBoxColumn colLookupPrice;
+		private System.Windows.Forms.DataGridViewTextBoxColumn colLookupStock;
+		private System.Windows.Forms.DataGridViewTextBoxColumn colLookupCategory;
+		private System.Windows.Forms.Button btnAddToCart;
+		private System.Windows.Forms.Label lblLookupHint;
 		private System.Windows.Forms.DataGridView dgvCart;
 		private System.Windows.Forms.DataGridViewTextBoxColumn colProductId;
 		private System.Windows.Forms.DataGridViewTextBoxColumn colProductName;
