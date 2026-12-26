@@ -109,7 +109,7 @@ namespace MiniSupermarket.WinForms
 			this.lblHint.Name = "lblHint";
 			this.lblHint.Size = new System.Drawing.Size(400, 20);
 			this.lblHint.TabIndex = 7;
-			this.lblHint.Text = "Tài khoản mẫu: admin / 123456  hoặc  cashier / 123456";
+			this.lblHint.Text = "Tài khoản mẫu: admin01 | cashier01 | ware01 — mật khẩu: 123456";
 			this.lblHint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			// 
 			// FormLogin

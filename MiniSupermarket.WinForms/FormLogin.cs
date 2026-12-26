@@ -33,15 +33,18 @@ namespace MiniSupermarket.WinForms
 				{
 					MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-					// Mở Form quản lý chính (FormCategoryManagement) và ẩn Form đăng nhập đi
-					var mainForm = new FormCategoryManagement();
+					// Mở khung điều khiển trung tâm (FormMainShell) tự thích ứng theo vai trò
+					var shell = new FormMainShell();
 					this.Hide();
-					mainForm.ShowDialog();
+					shell.ShowDialog();
 					this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
 				}
 				else
 				{
-					MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					string errorMessage = string.IsNullOrEmpty(ApiClientService.LastLoginError)
+						? "Sai tài khoản hoặc mật khẩu!"
+						: ApiClientService.LastLoginError;
+					MessageBox.Show(errorMessage, "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
 					txtPass.Clear();
 					txtPass.Focus();
 				}

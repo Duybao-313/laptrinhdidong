@@ -892,25 +892,34 @@ namespace MiniSuperMarketAPI.Migrations
                         new
                         {
                             UserId = 1,
-                            FullName = "Quản trị viên hệ thống",
+                            FullName = "Nguyễn Quản Trị",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Admin",
-                            Username = "admin"
+                            Username = "admin01"
                         },
                         new
                         {
                             UserId = 2,
-                            FullName = "Nguyễn Thị Thu Ngân",
+                            FullName = "Trần Giám Đốc",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier"
+                            Role = "Admin",
+                            Username = "admin02"
                         },
                         new
                         {
                             UserId = 3,
-                            FullName = "Trần Văn Hùng",
+                            FullName = "Lê Thu Ngân",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Cashier",
+                            Username = "cashier01"
+                        },
+                        new
+                        {
+                            UserId = 4,
+                            FullName = "Phạm Bán Hàng",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Cashier",
@@ -918,8 +927,8 @@ namespace MiniSuperMarketAPI.Migrations
                         },
                         new
                         {
-                            UserId = 4,
-                            FullName = "Lê Thị Hoa",
+                            UserId = 5,
+                            FullName = "Hoàng Thu Ngân",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Cashier",
@@ -927,8 +936,8 @@ namespace MiniSuperMarketAPI.Migrations
                         },
                         new
                         {
-                            UserId = 5,
-                            FullName = "Phạm Văn Dũng",
+                            UserId = 6,
+                            FullName = "Vũ Thị Quầy",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Cashier",
@@ -936,17 +945,8 @@ namespace MiniSuperMarketAPI.Migrations
                         },
                         new
                         {
-                            UserId = 6,
-                            FullName = "Nguyễn Hoàng Anh",
-                            IsActive = true,
-                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Admin",
-                            Username = "manager01"
-                        },
-                        new
-                        {
                             UserId = 7,
-                            FullName = "Võ Thị Bích",
+                            FullName = "Đỗ Bán Lẻ",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Cashier",
@@ -955,7 +955,52 @@ namespace MiniSuperMarketAPI.Migrations
                         new
                         {
                             UserId = 8,
-                            FullName = "Đặng Quốc Bảo",
+                            FullName = "Ngô Quản Kho",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware01"
+                        },
+                        new
+                        {
+                            UserId = 9,
+                            FullName = "Bùi Kiểm Kê",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware02"
+                        },
+                        new
+                        {
+                            UserId = 10,
+                            FullName = "Dương Thủ Kho",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware03"
+                        },
+                        new
+                        {
+                            UserId = 11,
+                            FullName = "Lý Nhập Hàng",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Warehouse",
+                            Username = "ware04"
+                        },
+                        new
+                        {
+                            UserId = 12,
+                            FullName = "Đặng Hỗ Trợ",
+                            IsActive = true,
+                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+                            Role = "Admin",
+                            Username = "admin_backup"
+                        },
+                        new
+                        {
+                            UserId = 13,
+                            FullName = "Hồ Ca Chiều",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
                             Role = "Cashier",
@@ -963,66 +1008,21 @@ namespace MiniSuperMarketAPI.Migrations
                         },
                         new
                         {
-                            UserId = 9,
-                            FullName = "Bùi Minh Tuấn",
-                            IsActive = true,
-                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier07"
-                        },
-                        new
-                        {
-                            UserId = 10,
-                            FullName = "Hồ Thị Ánh",
-                            IsActive = true,
-                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier08"
-                        },
-                        new
-                        {
-                            UserId = 11,
-                            FullName = "Ngô Văn Kiệt",
-                            IsActive = true,
-                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier09"
-                        },
-                        new
-                        {
-                            UserId = 12,
-                            FullName = "Đỗ Thị Hằng",
-                            IsActive = true,
-                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier10"
-                        },
-                        new
-                        {
-                            UserId = 13,
-                            FullName = "Trịnh Đức Thắng",
-                            IsActive = true,
-                            PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Admin",
-                            Username = "manager02"
-                        },
-                        new
-                        {
                             UserId = 14,
-                            FullName = "Lý Thị Ngọc",
+                            FullName = "Trương Vận Chuyển",
                             IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier11"
+                            Role = "Warehouse",
+                            Username = "ware05"
                         },
                         new
                         {
                             UserId = 15,
-                            FullName = "Phan Văn Lộc",
-                            IsActive = false,
+                            FullName = "Mai Giám Sát",
+                            IsActive = true,
                             PasswordHash = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-                            Role = "Cashier",
-                            Username = "cashier12"
+                            Role = "Admin",
+                            Username = "supervisor"
                         });
                 });
 
